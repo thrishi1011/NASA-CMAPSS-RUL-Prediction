@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TurbofanIQ — About</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">TQ</div>
+        <div class="brand-text">
+          <h1>TurbofanIQ</h1>
+          <span>C-MAPSS Predictive Maintenance</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-link" data-page="overview" href="index.html"><span class="nav-dot"></span>Overview</a>
+        <a class="nav-link" data-page="engine" href="engine.html"><span class="nav-dot"></span>Engine Monitoring</a>
+        <a class="nav-link" data-page="predictions" href="predictions.html"><span class="nav-dot"></span>RUL Predictions</a>
+        <a class="nav-link" data-page="sensors" href="sensors.html"><span class="nav-dot"></span>Sensor Analytics</a>
+        <a class="nav-link" data-page="performance" href="performance.html"><span class="nav-dot"></span>Model Performance</a>
+        <a class="nav-link" data-page="about" href="about.html"><span class="nav-dot"></span>About</a>
+      </nav>
+      <div class="sidebar-footer">
+        <strong>Phase 1: Frontend UI</strong>
+        <span>Demonstration mode (offline)</span>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">Menu</button>
+          <h2 class="page-title">About TurbofanIQ</h2>
+        </div>
+        <div class="topbar-right">
+          <span class="demo-pill">Educational Platform</span>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <section class="about-grid">
+          <article class="card">
+            <h3 class="card-title">What TurbofanIQ Does</h3>
+            <p style="color: var(--text-secondary);">
+              TurbofanIQ is an educational predictive-maintenance dashboard built around NASA's Commercial Modular Aero-Propulsion System Simulation (C-MAPSS) benchmark. It demonstrates how multi-sensor telemetry can be monitored, analyzed, and mapped to Remaining Useful Life (RUL) estimates for fleet maintenance planning.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3 class="card-title">NASA C-MAPSS Dataset</h3>
+            <p style="color: var(--text-secondary);">
+              C-MAPSS simulates run-to-failure turbofan engine degradation across four subsets (<code>FD001</code>–<code>FD004</code>) with 3 operational settings and 21 sensor channels. Subsets vary between 1 and 6 flight operating conditions and 1 or 2 fault modes (HPC and Fan degradation).
+            </p>
+          </article>
+
+          <article class="card">
+            <h3 class="card-title">Predictive Maintenance &amp; RUL</h3>
+            <p style="color: var(--text-secondary);">
+              <strong>Remaining Useful Life (RUL)</strong> is the number of operational cycles remaining before an engine reaches failure. Rather than relying on fixed-interval schedules or reactive repairs, predictive maintenance uses degradation trends to schedule interventions when health thresholds indicate rising risk.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3 class="card-title">High-Level Architecture</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 10px;">
+              TurbofanIQ separates the presentation layer from model inference:
+            </p>
+            <div class="arch-flow">
+              <div class="arch-node">HTML / CSS / JS + Chart.js + Three.js</div>
+              <span class="arch-arrow">&rarr;</span>
+              <div class="arch-node">FastAPI REST Layer (Phase 2)</div>
+              <span class="arch-arrow">&rarr;</span>
+              <div class="arch-node">Scikit-learn Pipelines (Phase 2)</div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    window.TurbofanUI.initShell('about');
+  </script>
+</body>
+</html>

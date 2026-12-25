@@ -1,0 +1,287 @@
+/* ==========================================================================
+   TurbofanIQ — Page-Specific Components
+   3D Viewport, Dropzone, Sensor Grid, Correlation Matrix, About Layout
+   ========================================================================== */
+
+/* Interactive 3D Turbofan Viewport */
+.turbofan-section {
+  margin-bottom: 20px;
+}
+
+.turbofan-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.turbofan-viewport-wrap {
+  position: relative;
+  height: 410px;
+  background: radial-gradient(circle at 50% 45%, rgba(22, 34, 53, 0.72) 0%, rgba(3, 10, 24, 0.82) 78%);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+#turbofanCanvasContainer {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+#turbofanCanvasContainer:active {
+  cursor: grabbing;
+}
+
+.turbofan-overlay-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+  background: rgba(11, 17, 27, 0.78);
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  pointer-events: none;
+}
+
+.turbofan-labels-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.turbofan-hover-tip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(8, 17, 31, 0.94);
+  border: 1px solid var(--border-accent);
+  color: var(--text-primary);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  display: none;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+.component-tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: rgba(11, 17, 27, 0.86);
+  color: var(--text-primary);
+  border: 1px solid var(--border-accent);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.turbofan-controls-panel {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.control-group-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  margin: 0 0 8px;
+}
+
+.controls-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.controls-stack .btn {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.webgl-fallback {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  color: var(--text-secondary);
+}
+
+/* Health Distribution Bar */
+.health-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  margin: 12px 0;
+}
+
+.health-seg-healthy { background: var(--status-healthy); }
+.health-seg-warning { background: var(--status-warning); }
+.health-seg-critical { background: var(--status-critical); }
+
+.health-legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+/* Engine Monitoring Controls */
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.control-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sensor-readings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.sensor-tile {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.sensor-tile-name {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.sensor-tile-val {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+/* CSV Dropzone */
+.dropzone {
+  border: 2px dashed var(--border-accent);
+  border-radius: var(--radius-md);
+  background: rgba(56, 189, 248, 0.04);
+  padding: 32px 20px;
+  text-align: center;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.dropzone.dragover {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: var(--accent-cyan);
+}
+
+.dropzone h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.dropzone p {
+  margin: 0 0 14px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* Correlation Matrix */
+.corr-grid {
+  display: grid;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.corr-cell {
+  padding: 8px 6px;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.corr-header {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+/* About Page */
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.arch-flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.arch-node {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.arch-arrow {
+  color: var(--accent-cyan);
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .turbofan-layout,
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .turbofan-viewport-wrap {
+    height: 340px;
+  }
+}

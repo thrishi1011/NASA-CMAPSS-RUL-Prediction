@@ -1,18 +1,22 @@
 """
-Environment-based configuration for the TurbofanIQ FastAPI backend (Phase 2).
+Environment-based configuration for the TurbofanIQ FastAPI backend (Phase 3).
 """
 
 import os
-from typing import List, Set, Tuple
+from pathlib import Path
+from typing import Dict, List, Set, Tuple
 
 
 def _parse_origins(raw: str) -> List[str]:
     return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
 
+BACKEND_DIR = Path(__file__).resolve().parent
+
+
 class Settings:
     APP_NAME: str = os.getenv("TURBOFANIQ_APP_NAME", "TurbofanIQ API")
-    API_VERSION: str = os.getenv("TURBOFANIQ_API_VERSION", "0.2.0")
+    API_VERSION: str = os.getenv("TURBOFANIQ_API_VERSION", "0.3.0")
     ENVIRONMENT: str = os.getenv("TURBOFANIQ_ENV", "development")
 
     CORS_ORIGINS: List[str] = _parse_origins(
@@ -38,6 +42,17 @@ class Settings:
         "setting_3",
         *(f"sensor_{i}" for i in range(1, 22)),
     )
+
+    SAVED_MODELS_DIR: Path = Path(
+        os.getenv("TURBOFANIQ_MODELS_DIR", str(BACKEND_DIR / "saved_models"))
+    )
+
+    MODEL_FILENAMES: Dict[str, str] = {
+        "FD001": os.getenv("TURBOFANIQ_FD001_MODEL", "fd001_model.joblib"),
+        "FD002": os.getenv("TURBOFANIQ_FD002_MODEL", "fd002_model.joblib"),
+        "FD003": os.getenv("TURBOFANIQ_FD003_MODEL", "fd003_model.joblib"),
+        "FD004": os.getenv("TURBOFANIQ_FD004_MODEL", "fd004_model.joblib"),
+    }
 
 
 settings = Settings()

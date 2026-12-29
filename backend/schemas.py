@@ -1,5 +1,5 @@
 """
-Pydantic v2 request and response schemas for TurbofanIQ (Phase 2).
+Pydantic v2 request and response schemas for TurbofanIQ (Phase 3).
 Matches the exact 26-column NASA C-MAPSS feature structure.
 """
 
@@ -69,7 +69,7 @@ class EngineValidationResponse(BaseModel):
     time_in_cycles: int
     subset: Optional[SubsetLiteral] = None
     feature_count: int
-    ml_prediction_enabled: bool = False
+    ml_prediction_enabled: bool = True
 
 
 class CSVValidationSummary(BaseModel):
@@ -87,7 +87,28 @@ class CSVValidationSummary(BaseModel):
     malformed_rows_count: int
     warnings: List[str] = Field(default_factory=list)
     errors: List[str] = Field(default_factory=list)
-    ml_prediction_enabled: bool = False
+    ml_prediction_enabled: bool = True
+
+
+class EnginePredictionItem(BaseModel):
+    unit_number: int
+    time_in_cycles: int
+    predicted_rul: float
+
+
+class PredictionResponse(BaseModel):
+    subset: SubsetLiteral
+    total_engines: int
+    engine_ids: List[int]
+    predictions: List[EnginePredictionItem]
+    status: str
+    target_type: str = "capped_rul"
+    rul_cap: int = 125
+    note: str = (
+        "Predictions come from models trained on capped RUL targets (max 125 cycles) "
+        "and represent capped-target estimates rather than uncapped total remaining cycles."
+    )
+    warnings: List[str] = Field(default_factory=list)
 
 
 class HealthResponse(BaseModel):
@@ -95,7 +116,8 @@ class HealthResponse(BaseModel):
     app_name: str
     version: str
     environment: str
-    ml_prediction_enabled: bool = False
+    ml_prediction_enabled: bool = True
+    available_models: List[str] = Field(default_factory=list)
     timestamp: str
 
 

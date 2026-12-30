@@ -1,11 +1,11 @@
 /**
- * TurbofanIQ Model Performance Page Controller
+ * TurbofanIQ Model Performance Page Controller (Phase 4)
  */
 
 document.addEventListener('DOMContentLoaded', async () => {
-  window.TurbofanUI.initShell('performance');
+  await window.TurbofanUI.initShell('performance');
 
-  const perf = await window.TurbofanAPI.getModelPerformance();
+  const perf = window.TurbofanAPI.getModelPerformance();
   const subsetSelect = document.getElementById('subsetSelect');
 
   function renderSubsetMetrics(subset) {
@@ -20,7 +20,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   subsetSelect.addEventListener('change', (e) => renderSubsetMetrics(e.target.value));
   renderSubsetMetrics(perf.selectedSubset);
 
-  // Model comparison table (FD001 verified experiments)
   document.getElementById('modelComparisonBody').innerHTML = perf.fd001ComparisonTable
     .map((row) => `
       <tr>
@@ -33,7 +32,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     `)
     .join('');
 
-  // Charts
   window.TurbofanCharts.renderActualVsPred('actualVsPredChart', perf.sampleActualVsPred);
 
   window.TurbofanCharts.renderBar(

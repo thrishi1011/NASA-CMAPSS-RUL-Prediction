@@ -27,8 +27,8 @@
         <a class="nav-link" data-page="about" href="about.html"><span class="nav-dot"></span>About</a>
       </nav>
       <div class="sidebar-footer">
-        <strong>Phase 1: Frontend UI</strong>
-        <span>Demonstration mode (offline)</span>
+        <strong>Phase 4: Live ML Connected</strong>
+        <span>FastAPI + Scikit-learn</span>
       </div>
     </aside>
 
@@ -39,31 +39,42 @@
           <h2 class="page-title">RUL Predictions</h2>
         </div>
         <div class="topbar-right">
-          <span class="demo-pill">Frontend Preview Only</span>
+          <span class="demo-pill">Checking API...</span>
         </div>
       </header>
 
       <main class="page-content">
-        <div class="notice-banner" role="status">
-          <span><strong>Backend Inference Not Connected Yet:</strong> You can select or drop a CSV file to preview its structure locally, but ML model inference will be connected via FastAPI in Phase 2.</span>
+        <div class="notice-banner" id="predNoticeBanner" role="status">
+          <span><strong>Live ML Inference:</strong> Select a C-MAPSS subset (<code>FD001</code>–<code>FD004</code>) and upload a 26-column file to generate real Remaining Useful Life estimates from the trained models. Models use capped RUL targets (max <code>125</code> cycles).</span>
         </div>
 
         <section class="grid-2">
           <article class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Upload Engine Telemetry CSV</h3>
-                <p class="card-subtitle">Prepare batch RUL inference input</p>
+                <h3 class="card-title">1. Upload Engine Telemetry CSV / TXT</h3>
+                <p class="card-subtitle">Select subset and upload file for FastAPI inference</p>
               </div>
             </div>
 
+            <div class="control-inline" style="margin-bottom: 14px;">
+              <label for="predSubsetSelect"><strong>Dataset Subset:</strong></label>
+              <select id="predSubsetSelect" class="select-control" aria-label="Select C-MAPSS subset">
+                <option value="FD001">FD001 (1 Condition, 1 Fault)</option>
+                <option value="FD002">FD002 (6 Conditions, 1 Fault)</option>
+                <option value="FD003">FD003 (1 Condition, 2 Faults)</option>
+                <option value="FD004">FD004 (6 Conditions, 2 Faults)</option>
+              </select>
+            </div>
+
             <div class="dropzone" id="csvDropzone" tabindex="0" aria-label="CSV upload dropzone">
-              <h3>Drag &amp; drop a CSV file here</h3>
-              <p id="selectedFileText">No file selected. Client-side preview only (no server upload in Phase 1).</p>
-              <input type="file" id="csvFileInput" accept=".csv,.txt" hidden />
+              <h3>Drag &amp; drop a .csv or .txt file here</h3>
+              <p id="selectedFileText">No file selected.</p>
+              <input type="file" id="csvFileInput" accept=".csv,.txt,.tsv" hidden />
               <div class="control-inline" style="justify-content: center;">
                 <button type="button" class="btn btn-primary" id="btnBrowseFile">Browse File</button>
-                <button type="button" class="btn" id="btnRunPrediction" disabled title="FastAPI inference will be enabled in Phase 2">Run Prediction (Phase 2)</button>
+                <button type="button" class="btn btn-primary" id="btnRunPrediction" disabled>Run Prediction</button>
+                <button type="button" class="btn" id="btnResetUpload">Reset</button>
               </div>
             </div>
           </article>
@@ -71,16 +82,18 @@
           <article class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Supported File Format</h3>
-                <p class="card-subtitle">NASA C-MAPSS schema expectations</p>
+                <h3 class="card-title">2. Supported Format &amp; Status</h3>
+                <p class="card-subtitle">NASA C-MAPSS 26-column schema</p>
               </div>
+              <span id="uploadStatusBadge"></span>
             </div>
-            <ul style="margin: 0; padding-left: 18px; color: var(--text-secondary);">
-              <li><strong>Format:</strong> UTF-8 <code>.csv</code> (or whitespace-delimited <code>.txt</code>) with standard 26 columns.</li>
-              <li><strong>Required columns:</strong> <code>unit_number</code>, <code>time_in_cycles</code>, <code>setting_1</code>–<code>setting_3</code>, <code>sensor_1</code>–<code>sensor_21</code>.</li>
-              <li><strong>Temporal features:</strong> Backend pipeline will compute per-engine rolling std (`w=5`) and slope (`w=10`) causally.</li>
-              <li><strong>Supported subsets:</strong> <code>FD001</code>, <code>FD002</code>, <code>FD003</code>, <code>FD004</code> (Phase 2).</li>
+            <ul style="margin: 0 0 12px; padding-left: 18px; color: var(--text-secondary);">
+              <li><strong>Format:</strong> UTF-8 <code>.csv</code>, <code>.txt</code>, or <code>.tsv</code> (max 15 MB).</li>
+              <li><strong>Columns:</strong> <code>unit_number</code>, <code>time_in_cycles</code>, <code>setting_1</code>–<code>setting_3</code>, <code>sensor_1</code>–<code>sensor_21</code> (headered or headerless).</li>
+              <li><strong>Capped Target Note:</strong> Trained models cap RUL at <code>125</code> cycles; predictions represent capped-target estimates.</li>
             </ul>
+            <div id="predErrorBox" class="notice-banner" style="display: none; border-left-color: var(--status-critical); color: #fecaca; margin-bottom: 0;"></div>
+            <div id="predWarningsBox" class="notice-banner" style="display: none; border-left-color: var(--status-warning); margin-top: 10px; margin-bottom: 0;"></div>
           </article>
         </section>
 
@@ -88,8 +101,8 @@
         <section class="card" style="margin-bottom: 20px;">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Dataset Preview</h3>
-              <p class="card-subtitle" id="previewSubtitle">Select a local CSV file above to inspect its first 5 rows</p>
+              <h3 class="card-title">Uploaded File Preview</h3>
+              <p class="card-subtitle" id="previewSubtitle">Select a local CSV/TXT file above to inspect its first 5 rows</p>
             </div>
           </div>
           <div class="table-wrap" id="csvPreviewContainer">
@@ -97,44 +110,78 @@
           </div>
         </section>
 
-        <!-- Placeholder Prediction Summary & Table -->
-        <section class="kpi-grid" aria-label="Placeholder Prediction Summary">
+        <!-- Live Prediction Summary & Chart -->
+        <section class="kpi-grid" aria-label="Prediction Summary">
           <article class="kpi-card">
-            <div class="kpi-label">Preview Engines</div>
+            <div class="kpi-label">Selected Subset</div>
+            <div class="kpi-value" id="predSubsetVal">—</div>
+            <div class="kpi-meta" id="predTargetNote">Awaiting prediction</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Total Engines</div>
             <div class="kpi-value" id="predCount">—</div>
-            <div class="kpi-meta">Placeholder sample rows</div>
+            <div class="kpi-meta">Processed by backend</div>
           </article>
           <article class="kpi-card">
-            <div class="kpi-label">Mean Placeholder RUL</div>
+            <div class="kpi-label">Mean Predicted RUL</div>
             <div class="kpi-value" id="predAvg">—</div>
-            <div class="kpi-meta">Not live model output</div>
+            <div class="kpi-meta">Capped-target cycles</div>
           </article>
           <article class="kpi-card">
-            <div class="kpi-label">Min Placeholder RUL</div>
+            <div class="kpi-label">Min Predicted RUL</div>
             <div class="kpi-value" id="predMin" style="color: var(--status-critical);">—</div>
-            <div class="kpi-meta">Highest priority unit (Demo)</div>
+            <div class="kpi-meta">Critical engines (&le;30): <span id="predCritCount">—</span></div>
           </article>
+        </section>
+
+        <section class="card" style="margin-bottom: 20px;">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Predicted RUL Distribution</h3>
+              <p class="card-subtitle" id="predChartSubtitle">Run a prediction to visualize engine RUL distribution from the FastAPI response</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="predDistributionChart"></canvas>
+          </div>
         </section>
 
         <section class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Prediction Results (Placeholder Demo)</h3>
-              <p class="card-subtitle">Illustration of the Phase 2 FastAPI prediction table</p>
+              <h3 class="card-title">Prediction Results</h3>
+              <p class="card-subtitle" id="predTableSubtitle">No predictions run yet</p>
             </div>
-            <button type="button" class="btn" id="btnDownloadResults" disabled title="Available once Phase 2 inference is connected">Download Results CSV</button>
+            <div class="control-inline">
+              <input type="search" id="predSearchInput" class="select-control" placeholder="Filter Engine ID..." aria-label="Filter by engine ID" style="min-width: 140px;" />
+              <select id="predStatusFilter" class="select-control" aria-label="Filter by health status" style="min-width: 130px;">
+                <option value="ALL">All Statuses</option>
+                <option value="Healthy">Healthy (&gt;60)</option>
+                <option value="Warning">Warning (31–60)</option>
+                <option value="Critical">Critical (&le;30)</option>
+              </select>
+              <select id="predSortSelect" class="select-control" aria-label="Sort predictions" style="min-width: 165px;">
+                <option value="unit_asc">Sort: Engine ID (Asc)</option>
+                <option value="rul_asc">Sort: RUL (Lowest First)</option>
+                <option value="rul_desc">Sort: RUL (Highest First)</option>
+              </select>
+              <button type="button" class="btn btn-primary" id="btnDownloadResults" disabled>Download CSV</button>
+            </div>
           </div>
-          <div class="table-wrap">
+          <div class="table-wrap" style="max-height: 420px; overflow-y: auto;">
             <table>
               <thead>
                 <tr>
-                  <th>Unit Number</th>
-                  <th>Cycles Observed</th>
-                  <th>Placeholder Predicted RUL</th>
+                  <th>Engine ID</th>
+                  <th>Last Observed Cycle</th>
+                  <th>Predicted RUL (Capped &le;125)</th>
                   <th>Health Status</th>
+                  <th>Inspect</th>
                 </tr>
               </thead>
-              <tbody id="predictionResultsBody"></tbody>
+              <tbody id="predictionResultsBody">
+                <tr><td colspan="5" style="color: var(--text-muted); text-align: center; padding: 24px;">Upload a C-MAPSS file and click Run Prediction to view real model results.</td></tr>
+              </tbody>
             </table>
           </div>
         </section>
@@ -142,9 +189,11 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="js/demo-data.js"></script>
   <script src="js/api.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/charts.js"></script>
   <script src="js/predictions.js"></script>
 </body>
 </html>

@@ -1,24 +1,74 @@
 /**
- * TurbofanIQ Overview Page Controller
+ * TurbofanIQ Overview Page Controller (Phase 4: Live Backend + Demo Fallback)
  */
 
 document.addEventListener('DOMContentLoaded', async () => {
-  window.TurbofanUI.initShell('overview');
+  await window.TurbofanUI.initShell('overview');
 
-  const data = await window.TurbofanAPI.getOverview();
+  const banner = document.querySelector('.notice-banner');
+  const latestRun = await window.TurbofanStore.getLatestRun();
+
+  let overviewData;
+  if (latestRun && latestRun.predictionResponse && Array.isArray(latestRun.predictionResponse.predictions)) {
+    const resp = latestRun.predictionResponse;
+    const preds = resp.predictions;
+    const total = preds.length;
+    let healthy = 0;
+    let warning = 0;
+    let critical = 0;
+    const bins = [0, 0, 0, 0];
+
+    preds.forEach((p) => {
+      const r = p.predicted_rul;
+      if (r <= 30) { critical++; bins[0]++; }
+      else if (r <= 60) { warning++; bins[1]++; }
+      else { healthy++; if (r <= 90) bins[2]++; else bins[3]++; }
+    });
+
+    const avg = total ? preds.reduce((a, b) => a + b.predicted_rul, 0) / total : 0;
+
+    if (banner) {
+      banner.style.borderLeftColor = 'var(--status-healthy)';
+      banner.innerHTML = `<span><strong>Live ML Predictions Active:</strong> Showing real FastAPI results for <strong>${latestRun.filename}</strong> (<code>${resp.subset}</code>, ${total} engines, capped RUL &le; ${resp.rul_cap}).</span><a class="btn" href="predictions.html" style="padding: 4px 10px; font-size: 12px;">Upload Another File</a>`;
+    }
+
+    overviewData = {
+      isLive: true,
+      subset: resp.subset,
+      totalEngines: total,
+      healthyEngines: healthy,
+      warningEngines: warning,
+      criticalEngines: critical,
+      avgPredictedRul: Number(avg.toFixed(1)),
+      healthDistribution: { healthy, warning, critical },
+      rulHistogram: { labels: ['0-30', '31-60', '61-90', '91-125'], counts: bins },
+      recentActivity: preds.slice(0, 6).map((p) => ({
+        unitId: `${resp.subset}-${String(p.unit_number).padStart(3, '0')}`,
+        cycle: p.time_in_cycles,
+        predictedRul: p.predicted_rul,
+        status: window.TurbofanUI.classifyRul(p.predicted_rul),
+        updated: `FastAPI (${resp.subset})`
+      }))
+    };
+  } else {
+    overviewData = { ...window.TURBOFANIQ_DATA.overview, isLive: false };
+    if (banner) {
+      banner.innerHTML = `<span><strong>Demonstration Mode:</strong> No live prediction uploaded yet. Upload a C-MAPSS file on <a href="predictions.html">RUL Predictions</a> to populate the dashboard with real ML results.</span>`;
+    }
+  }
 
   // KPI cards
-  document.getElementById('kpiTotalEngines').textContent = data.totalEngines;
-  document.getElementById('kpiHealthyEngines').textContent = data.healthyEngines;
-  document.getElementById('kpiWarningEngines').textContent = data.warningEngines;
-  document.getElementById('kpiCriticalEngines').textContent = data.criticalEngines;
-  document.getElementById('kpiAvgRul').textContent = `${data.avgPredictedRul} cyc`;
+  document.getElementById('kpiTotalEngines').textContent = overviewData.totalEngines;
+  document.getElementById('kpiHealthyEngines').textContent = overviewData.healthyEngines;
+  document.getElementById('kpiWarningEngines').textContent = overviewData.warningEngines;
+  document.getElementById('kpiCriticalEngines').textContent = overviewData.criticalEngines;
+  document.getElementById('kpiAvgRul').textContent = `${overviewData.avgPredictedRul} cyc`;
 
   // Fleet health distribution bar
-  const total = data.totalEngines || 1;
-  const hPct = ((data.healthDistribution.healthy / total) * 100).toFixed(1);
-  const wPct = ((data.healthDistribution.warning / total) * 100).toFixed(1);
-  const cPct = ((data.healthDistribution.critical / total) * 100).toFixed(1);
+  const total = overviewData.totalEngines || 1;
+  const hPct = ((overviewData.healthDistribution.healthy / total) * 100).toFixed(1);
+  const wPct = ((overviewData.healthDistribution.warning / total) * 100).toFixed(1);
+  const cPct = ((overviewData.healthDistribution.critical / total) * 100).toFixed(1);
 
   document.getElementById('fleetHealthBar').innerHTML = `
     <div class="health-seg-healthy" style="width: ${hPct}%" title="Healthy: ${hPct}%"></div>
@@ -27,29 +77,29 @@ document.addEventListener('DOMContentLoaded', async () => {
   `;
 
   document.getElementById('fleetHealthLegend').innerHTML = `
-    <span><span class="legend-dot" style="background: var(--status-healthy);"></span>Healthy: ${data.healthDistribution.healthy} (${hPct}%)</span>
-    <span><span class="legend-dot" style="background: var(--status-warning);"></span>Warning: ${data.healthDistribution.warning} (${wPct}%)</span>
-    <span><span class="legend-dot" style="background: var(--status-critical);"></span>Critical: ${data.healthDistribution.critical} (${cPct}%)</span>
+    <span><span class="legend-dot" style="background: var(--status-healthy);"></span>Healthy: ${overviewData.healthDistribution.healthy} (${hPct}%)</span>
+    <span><span class="legend-dot" style="background: var(--status-warning);"></span>Warning: ${overviewData.healthDistribution.warning} (${wPct}%)</span>
+    <span><span class="legend-dot" style="background: var(--status-critical);"></span>Critical: ${overviewData.healthDistribution.critical} (${cPct}%)</span>
   `;
 
   // Charts
   window.TurbofanCharts.renderDoughnut(
     'healthDistChart',
     ['Healthy', 'Warning', 'Critical'],
-    [data.healthDistribution.healthy, data.healthDistribution.warning, data.healthDistribution.critical],
+    [overviewData.healthDistribution.healthy, overviewData.healthDistribution.warning, overviewData.healthDistribution.critical],
     ['#22c55e', '#f59e0b', '#ef4444']
   );
 
   window.TurbofanCharts.renderBar(
     'rulDistChart',
-    data.rulHistogram.labels,
-    data.rulHistogram.counts,
-    'Engines (Demo)'
+    overviewData.rulHistogram.labels,
+    overviewData.rulHistogram.counts,
+    overviewData.isLive ? `Engines (${overviewData.subset})` : 'Engines (Demo)'
   );
 
   // Recent engine activity table
   const tbody = document.getElementById('recentActivityBody');
-  tbody.innerHTML = data.recentActivity
+  tbody.innerHTML = overviewData.recentActivity
     .map((row) => `
       <tr>
         <td><strong>${row.unitId}</strong></td>

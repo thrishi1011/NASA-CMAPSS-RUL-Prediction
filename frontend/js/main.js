@@ -3,7 +3,7 @@
  */
 
 window.TurbofanUI = {
-  initShell(activePage) {
+  async initShell(activePage) {
     this.initBackground();
 
     const navLinks = document.querySelectorAll('.sidebar-nav .nav-link');
@@ -22,6 +22,47 @@ window.TurbofanUI = {
         menuToggle.setAttribute('aria-expanded', String(isOpen));
       });
     }
+
+    await this.refreshApiStatusPill();
+  },
+
+  async refreshApiStatusPill() {
+    const pill = document.querySelector('.topbar-right .demo-pill');
+    if (!pill || !window.TurbofanAPI) return null;
+
+    try {
+      const health = await window.TurbofanAPI.checkHealth();
+      const models = Array.isArray(health.available_models) ? health.available_models.join(', ') : '';
+      pill.textContent = models ? `API Connected (${models})` : 'API Connected';
+      pill.style.color = 'var(--status-healthy)';
+      pill.style.background = 'var(--status-healthy-bg)';
+      pill.style.borderColor = 'rgba(34, 197, 94, 0.35)';
+      return health;
+    } catch (e) {
+      pill.textContent = 'API Offline (Demo Fallback)';
+      pill.style.color = 'var(--status-warning)';
+      pill.style.background = 'var(--status-warning-bg)';
+      pill.style.borderColor = 'rgba(245, 158, 11, 0.35)';
+      return null;
+    }
+  },
+
+  classifyRul(rul) {
+    if (rul == null || Number.isNaN(Number(rul))) return 'Unknown';
+    if (rul <= 30) return 'Critical';
+    if (rul <= 60) return 'Warning';
+    return 'Healthy';
+  },
+
+  getStatusBadgeClass(status) {
+    const normalized = String(status || '').toLowerCase();
+    if (normalized === 'healthy') return 'badge-healthy';
+    if (normalized === 'warning') return 'badge-warning';
+    return 'badge-critical';
+  },
+
+  createBadge(status) {
+    return `<span class="badge ${this.getStatusBadgeClass(status)}">${status}</span>`;
   },
 
   initBackground() {
@@ -307,16 +348,5 @@ window.TurbofanUI = {
 
     resize();
     requestAnimationFrame(frame);
-  },
-
-  getStatusBadgeClass(status) {
-    const normalized = String(status || '').toLowerCase();
-    if (normalized === 'healthy') return 'badge-healthy';
-    if (normalized === 'warning') return 'badge-warning';
-    return 'badge-critical';
-  },
-
-  createBadge(status) {
-    return `<span class="badge ${this.getStatusBadgeClass(status)}">${status}</span>`;
   }
 };

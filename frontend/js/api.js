@@ -7,10 +7,17 @@
  */
 
 window.TurbofanAPI = {
-  DEFAULT_BASE_URL: 'http://127.0.0.1:8000',
+  PRODUCTION_BASE_URL: 'https://turbofaniq-api.onrender.com',
 
   getBaseUrl() {
-    return (localStorage.getItem('turbofaniq_api_url') || this.DEFAULT_BASE_URL).replace(/\/+$/, '');
+    const saved = localStorage.getItem('turbofaniq_api_url');
+    if (saved) return saved.replace(/\/+$/, '');
+    if (window.TURBOFANIQ_API_URL) return String(window.TURBOFANIQ_API_URL).replace(/\/+$/, '');
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1' || host === '') {
+      return 'http://127.0.0.1:8000';
+    }
+    return this.PRODUCTION_BASE_URL.replace(/\/+$/, '');
   },
 
   setBaseUrl(url) {

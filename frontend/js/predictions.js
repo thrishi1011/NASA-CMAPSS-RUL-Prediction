@@ -65,11 +65,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
+      const esc = window.TurbofanUI.escapeHtml;
       const rows = lines.map((line) => (line.includes(',') ? line.split(',') : line.trim().split(/\s+/)));
       const maxCols = Math.min(rows[0].length, 8);
-      const headerHtml = rows[0].slice(0, maxCols).map((col, idx) => `<th>Col ${idx + 1} (${col})</th>`).join('');
+      const headerHtml = rows[0].slice(0, maxCols).map((col, idx) => `<th>Col ${idx + 1} (${esc(col)})</th>`).join('');
       const bodyHtml = rows.slice(1).map((r) => `
-        <tr>${r.slice(0, maxCols).map((cell) => `<td>${cell}</td>`).join('')}</tr>
+        <tr>${r.slice(0, maxCols).map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>
       `).join('');
 
       previewBox.innerHTML = `
@@ -242,7 +243,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const saved = await window.TurbofanStore.getLatestRun();
   if (saved && saved.predictionResponse) {
     subsetSelect.value = saved.subset || 'FD001';
-    statusBadge.innerHTML = `<span class="badge badge-healthy">Loaded: ${saved.filename}</span>`;
+    statusBadge.innerHTML = `<span class="badge badge-healthy">Loaded: ${window.TurbofanUI.escapeHtml(saved.filename)}</span>`;
     renderPredictionResults(saved.predictionResponse);
   }
 });

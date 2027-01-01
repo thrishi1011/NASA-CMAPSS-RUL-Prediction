@@ -28,8 +28,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const avg = total ? preds.reduce((a, b) => a + b.predicted_rul, 0) / total : 0;
 
     if (banner) {
+      const safeName = window.TurbofanUI.escapeHtml(latestRun.filename);
       banner.style.borderLeftColor = 'var(--status-healthy)';
-      banner.innerHTML = `<span><strong>Live ML Predictions Active:</strong> Showing real FastAPI results for <strong>${latestRun.filename}</strong> (<code>${resp.subset}</code>, ${total} engines, capped RUL &le; ${resp.rul_cap}).</span><a class="btn" href="predictions.html" style="padding: 4px 10px; font-size: 12px;">Upload Another File</a>`;
+      banner.innerHTML = `<span><strong>Live ML Predictions Active:</strong> Showing real FastAPI results for <strong>${safeName}</strong> (<code>${resp.subset}</code>, ${total} engines, capped RUL &le; ${resp.rul_cap}).</span><a class="btn" href="predictions.html" style="padding: 4px 10px; font-size: 12px;">Upload Another File</a>`;
     }
 
     overviewData = {

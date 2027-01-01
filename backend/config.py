@@ -47,6 +47,8 @@ class Settings:
         os.getenv("TURBOFANIQ_MODELS_DIR", str(BACKEND_DIR / "saved_models"))
     )
 
+    MAX_CACHED_MODELS: int = int(os.getenv("TURBOFANIQ_MAX_CACHED_MODELS", "2"))
+
     MODEL_FILENAMES: Dict[str, str] = {
         "FD001": os.getenv("TURBOFANIQ_FD001_MODEL", "fd001_model.joblib"),
         "FD002": os.getenv("TURBOFANIQ_FD002_MODEL", "fd002_model.joblib"),

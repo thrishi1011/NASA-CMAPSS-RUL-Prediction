@@ -210,6 +210,31 @@ def test_predict_missing_corrupted_model_and_invalid_inputs(tmp_path, monkeypatc
     # Missing model artifact
     monkeypatch.setattr(settings, "SAVED_MODELS_DIR", tmp_path)
     clear_model_cache()
+
+
+def test_fast_slope_matches_reference_and_concurrent_requests():
+    from concurrent.futures import ThreadPoolExecutor
+    from preprocessing import _fast_rolling_slope_10, compute_slope
+
+    arr = np.linspace(642.0, 645.5, 45) + np.sin(np.arange(45)) * 0.2
+    fast = _fast_rolling_slope_10(arr)
+    ref = pd.Series(arr).rolling(window=10, min_periods=2).apply(compute_slope, raw=True).fillna(0.0).to_numpy()
+    assert np.allclose(fast, ref, atol=1e-12)
+
+    fd001_path = PROJECT_ROOT / "nasa-turbofan-engine-degradation-simulation" / "test_FD001.txt"
+    payload_bytes = fd001_path.read_bytes()
+
+    def call_predict(_):
+        r = client.post("/api/predict?subset=FD001", files={"file": ("test_FD001.txt", payload_bytes, "text/plain")})
+        return r.status_code, r.json()["total_engines"], r.json()["predictions"][0]["predicted_rul"]
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(call_predict, range(4)))
+
+    assert all(code == 200 and cnt == 100 for code, cnt, _ in results)
+    first_ruls = [r for _, _, r in results]
+    assert len(set(first_ruls)) == 1
+
     with open(fd001_path, "rb") as f:
         res_missing = client.post("/api/predict?subset=FD001", files={"file": ("test_FD001.txt", f, "text/plain")})
     assert res_missing.status_code == 503
@@ -218,8 +243,58 @@ def test_predict_missing_corrupted_model_and_invalid_inputs(tmp_path, monkeypatc
     corrupt_file = tmp_path / settings.MODEL_FILENAMES["FD001"]
     corrupt_file.write_bytes(b"not_a_valid_joblib_file")
     clear_model_cache()
+
+
+def test_fast_slope_matches_reference_and_concurrent_requests():
+    from concurrent.futures import ThreadPoolExecutor
+    from preprocessing import _fast_rolling_slope_10, compute_slope
+
+    arr = np.linspace(642.0, 645.5, 45) + np.sin(np.arange(45)) * 0.2
+    fast = _fast_rolling_slope_10(arr)
+    ref = pd.Series(arr).rolling(window=10, min_periods=2).apply(compute_slope, raw=True).fillna(0.0).to_numpy()
+    assert np.allclose(fast, ref, atol=1e-12)
+
+    fd001_path = PROJECT_ROOT / "nasa-turbofan-engine-degradation-simulation" / "test_FD001.txt"
+    payload_bytes = fd001_path.read_bytes()
+
+    def call_predict(_):
+        r = client.post("/api/predict?subset=FD001", files={"file": ("test_FD001.txt", payload_bytes, "text/plain")})
+        return r.status_code, r.json()["total_engines"], r.json()["predictions"][0]["predicted_rul"]
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(call_predict, range(4)))
+
+    assert all(code == 200 and cnt == 100 for code, cnt, _ in results)
+    first_ruls = [r for _, _, r in results]
+    assert len(set(first_ruls)) == 1
+
     with open(fd001_path, "rb") as f:
         res_corrupt = client.post("/api/predict?subset=FD001", files={"file": ("test_FD001.txt", f, "text/plain")})
     assert res_corrupt.status_code == 503
 
     clear_model_cache()
+
+
+def test_fast_slope_matches_reference_and_concurrent_requests():
+    from concurrent.futures import ThreadPoolExecutor
+    from preprocessing import _fast_rolling_slope_10, compute_slope
+
+    arr = np.linspace(642.0, 645.5, 45) + np.sin(np.arange(45)) * 0.2
+    fast = _fast_rolling_slope_10(arr)
+    ref = pd.Series(arr).rolling(window=10, min_periods=2).apply(compute_slope, raw=True).fillna(0.0).to_numpy()
+    assert np.allclose(fast, ref, atol=1e-12)
+
+    fd001_path = PROJECT_ROOT / "nasa-turbofan-engine-degradation-simulation" / "test_FD001.txt"
+    payload_bytes = fd001_path.read_bytes()
+
+    def call_predict(_):
+        r = client.post("/api/predict?subset=FD001", files={"file": ("test_FD001.txt", payload_bytes, "text/plain")})
+        return r.status_code, r.json()["total_engines"], r.json()["predictions"][0]["predicted_rul"]
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(call_predict, range(4)))
+
+    assert all(code == 200 and cnt == 100 for code, cnt, _ in results)
+    first_ruls = [r for _, _, r in results]
+    assert len(set(first_ruls)) == 1
+

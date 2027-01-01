@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: turbofaniq-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn main:app --app-dir backend --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: TURBOFANIQ_ENV
+        value: production
+      - key: TURBOFANIQ_MAX_CACHED_MODELS
+        value: "1"
+      - key: TURBOFANIQ_CORS_ORIGINS
+        value: https://turbofaniq.vercel.app,http://localhost:8080,http://127.0.0.1:8080

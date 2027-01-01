@@ -16,8 +16,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const preds = resp.predictions || [];
 
     if (banner) {
+      const safeName = window.TurbofanUI.escapeHtml(latestRun.filename);
       banner.style.borderLeftColor = 'var(--status-healthy)';
-      banner.innerHTML = `<span><strong>Live Uploaded Telemetry:</strong> Inspecting real engines from <strong>${latestRun.filename}</strong> (<code>${resp.subset}</code>). Predicted RUL is capped at <code>${resp.rul_cap}</code> cycles at the final observed cycle.</span>`;
+      banner.innerHTML = `<span><strong>Live Uploaded Telemetry:</strong> Inspecting real engines from <strong>${safeName}</strong> (<code>${resp.subset}</code>). Predicted RUL is capped at <code>${resp.rul_cap}</code> cycles at the final observed cycle.</span>`;
     }
 
     selectEl.innerHTML = preds

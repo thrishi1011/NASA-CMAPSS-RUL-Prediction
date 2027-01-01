@@ -35,8 +35,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const firstEng = engines[0];
 
     if (banner) {
+      const safeName = window.TurbofanUI.escapeHtml(latestRun.filename);
       banner.style.borderLeftColor = 'var(--status-healthy)';
-      banner.innerHTML = `<span><strong>Live Uploaded Telemetry:</strong> Statistics, trends, and correlations computed directly from <strong>${latestRun.filename}</strong> (${engines.length} engines).</span>`;
+      banner.innerHTML = `<span><strong>Live Uploaded Telemetry:</strong> Statistics, trends, and correlations computed directly from <strong>${safeName}</strong> (${engines.length} engines).</span>`;
     }
 
     selectEl.innerHTML = keySensorIds.map((id) => `<option value="${id}">${id}</option>`).join('');

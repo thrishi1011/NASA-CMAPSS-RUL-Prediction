@@ -62,7 +62,17 @@ window.TurbofanUI = {
   },
 
   createBadge(status) {
-    return `<span class="badge ${this.getStatusBadgeClass(status)}">${status}</span>`;
+    return `<span class="badge ${this.getStatusBadgeClass(status)}">${this.escapeHtml(status)}</span>`;
+  },
+
+  escapeHtml(text) {
+    return String(text ?? '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[ch]));
   },
 
   initBackground() {

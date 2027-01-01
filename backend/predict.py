@@ -2,6 +2,7 @@
 Reliable model loading and engine-wise RUL prediction for TurbofanIQ (Phase 3).
 """
 
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
@@ -22,7 +23,7 @@ class PredictionValidationError(Exception):
     """Raised when model predictions contain non-finite or invalid outputs."""
 
 
-_MODEL_CACHE: Dict[Tuple[str, str], Dict[str, Any]] = {}
+_MODEL_CACHE: "OrderedDict[Tuple[str, str], Dict[str, Any]]" = OrderedDict()
 
 
 def get_model_path(subset: SubsetLiteral) -> Path:
@@ -48,10 +49,14 @@ def load_model_artifact(subset: SubsetLiteral) -> Dict[str, Any]:
     cache_key = (subset, str(model_path.resolve()))
 
     if cache_key in _MODEL_CACHE:
+        _MODEL_CACHE.move_to_end(cache_key)
         return _MODEL_CACHE[cache_key]
 
+    if model_path.resolve().parent != settings.SAVED_MODELS_DIR.resolve():
+        raise ModelLoadError(f"Invalid model path configuration for subset {subset}.")
+
     if not model_path.is_file():
-        raise ModelLoadError(f"Model artifact for subset {subset} not found at {model_path}.")
+        raise ModelLoadError(f"Model artifact for subset {subset} is unavailable.")
 
     try:
         artifact = joblib.load(model_path)
@@ -68,6 +73,8 @@ def load_model_artifact(subset: SubsetLiteral) -> Dict[str, Any]:
         )
 
     _MODEL_CACHE[cache_key] = artifact
+    while len(_MODEL_CACHE) > max(1, settings.MAX_CACHED_MODELS):
+        _MODEL_CACHE.popitem(last=False)
     return artifact
 
 
